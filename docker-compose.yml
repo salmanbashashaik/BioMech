@@ -120,6 +120,25 @@ services:
         mc mb -p local/${MINIO_BUCKET_DATASETS:-myolink-datasets}
         mc ls local
 
+  # ---------------------------------------------------------------------
+  # Application services
+  # ---------------------------------------------------------------------
+  signal-twin:
+    build:
+      context: .
+      dockerfile: services/signal-twin/Dockerfile
+    image: myolink/signal-twin:dev
+    container_name: myolink-signal-twin
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      topic-init:
+        condition: service_completed_successfully
+    environment:
+      PATIENT_ID: patient-001
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      KAFKA_TOPIC_RAW_EMG: raw.emg
+
 volumes:
   redpanda-data:
   timescale-data:
