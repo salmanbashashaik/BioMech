@@ -3,12 +3,26 @@ kind: Kustomization
 
 namespace: myolink
 
+# All referenced files here are local copies -- kustomize's file sandbox
+# forbids referencing paths outside the kustomization root, so `make
+# k8s-apply` copies each in from its real source-of-truth location first
+# (scripts/sql/, observability/). Gitignored; regenerated on every apply.
 configMapGenerator:
   - name: timescaledb-init-sql
     files:
-      # Copied from scripts/sql/init_timescale.sql by `make k8s-apply`
-      # (kustomize's file sandbox forbids referencing paths outside this dir).
       - 01_init.sql=timescaledb-init.sql
+  - name: prometheus-config
+    files:
+      - prometheus.yml
+  - name: grafana-datasource
+    files:
+      - datasource.yml
+  - name: grafana-dashboard-provider
+    files:
+      - dashboards.yml
+  - name: grafana-dashboards
+    files:
+      - latency.json
 
 resources:
   - namespace.yaml
@@ -25,3 +39,6 @@ resources:
   - decoder-service.yaml
   - hand-plant.yaml
   - api-gateway.yaml
+  - prometheus.yaml
+  - grafana.yaml
+  - keda-scaledobjects.yaml

@@ -24,6 +24,10 @@ dist/
 # Docker / K8s
 *.local.yaml
 deploy/k8s/base/timescaledb-init.sql
+deploy/k8s/base/prometheus.yml
+deploy/k8s/base/datasource.yml
+deploy/k8s/base/dashboards.yml
+deploy/k8s/base/latency.json
 
 # Data & artifacts (local dev only — real data lives in MinIO/Timescale)
 data/

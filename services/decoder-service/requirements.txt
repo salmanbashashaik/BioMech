@@ -5,3 +5,4 @@ minio>=7.2,<8
 confluent-kafka>=2.5,<3
 grpcio-tools>=1.66,<2
 protobuf>=5,<8
+prometheus-client>=0.20,<1

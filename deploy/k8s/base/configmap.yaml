@@ -22,5 +22,7 @@ data:
   MODEL_FAMILY: "lda"
   MODEL_VERSION: "latest"
 
-  PATIENT_ID: "patient-001"
+  # PATIENT_ID intentionally not set here -- signal-twin derives one per
+  # replica from its StatefulSet pod ordinal (see signal-twin.yaml) so
+  # scaling replicas produces genuinely distinct Kafka partition keys.
   API_GATEWAY_PORT: "8080"

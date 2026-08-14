@@ -1,9 +1,15 @@
+# StatefulSet (not Deployment) so each replica gets a stable ordinal name
+# (signal-twin-0, signal-twin-1, ...) injected via the Downward API as
+# POD_NAME -- signal_twin.config derives a distinct patient_id and RNG seed
+# from it, so scaling replicas simulates genuinely distinct patients rather
+# than duplicate copies of the same one (see CLAUDE.md Day 8 scaling demo).
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: signal-twin
   namespace: myolink
 spec:
+  serviceName: signal-twin
   replicas: 1
   selector:
     matchLabels:
@@ -12,6 +18,10 @@ spec:
     metadata:
       labels:
         app: signal-twin
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
     spec:
       containers:
         - name: signal-twin
@@ -19,6 +29,10 @@ spec:
           imagePullPolicy: Never
           envFrom:
             - configMapRef: { name: myolink-config }
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: { fieldPath: metadata.name }
           ports:
             - containerPort: 8000
               name: health
@@ -33,3 +47,17 @@ spec:
           resources:
             requests: { cpu: 100m, memory: 128Mi }
             limits: { cpu: 500m, memory: 256Mi }
+---
+# Headless Service required to give the StatefulSet's pods stable DNS
+# identities; nothing calls into signal-twin so this has no other purpose.
+apiVersion: v1
+kind: Service
+metadata:
+  name: signal-twin
+  namespace: myolink
+spec:
+  clusterIP: None
+  selector:
+    app: signal-twin
+  ports:
+    - port: 8000

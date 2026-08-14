@@ -67,6 +67,10 @@ k8s-load:
 ## Apply the Kustomize manifests.
 k8s-apply:
 	cp scripts/sql/init_timescale.sql deploy/k8s/base/timescaledb-init.sql
+	cp observability/prometheus/prometheus.yml deploy/k8s/base/prometheus.yml
+	cp observability/grafana/provisioning/datasource.yml deploy/k8s/base/datasource.yml
+	cp observability/grafana/provisioning/dashboards.yml deploy/k8s/base/dashboards.yml
+	cp observability/grafana/dashboards/latency.json deploy/k8s/base/latency.json
 	kubectl apply -k deploy/k8s/base
 
 ## Full bring-up: cluster + images + load + apply.

@@ -3,3 +3,4 @@ confluent-kafka>=2.5,<3
 grpcio-tools>=1.66,<2
 protobuf>=5,<8
 psycopg[binary]>=3.2,<4
+prometheus-client>=0.20,<1

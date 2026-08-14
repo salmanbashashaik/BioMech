@@ -1,0 +1,112 @@
+{
+  "title": "MyoLink — Pipeline Latency & Scaling",
+  "uid": "myolink-latency",
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "End-to-End Latency (p50 / p95 / p99) vs 200ms budget",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "custom": { "thresholdsStyle": { "mode": "line" } } },
+        "overrides": []
+      },
+      "thresholds": {
+        "mode": "absolute",
+        "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 200 }]
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "histogram_quantile(0.50, sum(rate(myolink_hand_plant_end_to_end_latency_ms_bucket[1m])) by (le))",
+          "legendFormat": "p50"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "histogram_quantile(0.95, sum(rate(myolink_hand_plant_end_to_end_latency_ms_bucket[1m])) by (le))",
+          "legendFormat": "p95"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "histogram_quantile(0.99, sum(rate(myolink_hand_plant_end_to_end_latency_ms_bucket[1m])) by (le))",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Pipeline Throughput",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum(rate(myolink_feature_service_windows_emitted_total[1m]))",
+          "legendFormat": "features/sec"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum(rate(myolink_decoder_intents_processed_total[1m]))",
+          "legendFormat": "intents/sec"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum(rate(myolink_hand_plant_joint_states_published_total[1m]))",
+          "legendFormat": "joint_states/sec"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Live Replica Count (proves KEDA scale-out, not just simulated)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0 }, "overrides": [] },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "count(up{app=\"feature-service\"})",
+          "legendFormat": "feature-service"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "count(up{app=\"decoder-service\"})",
+          "legendFormat": "decoder-service"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "count(up{app=\"signal-twin\"})",
+          "legendFormat": "signal-twin (patients)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Decoder Latency Breakdown (p95)",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 },
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "histogram_quantile(0.95, sum(rate(myolink_decoder_feature_latency_ms_bucket[1m])) by (le))",
+          "legendFormat": "feature transport"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "histogram_quantile(0.95, sum(rate(myolink_decoder_inference_latency_ms_bucket[1m])) by (le))",
+          "legendFormat": "inference"
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ from decoder_service.config import Config
 from decoder_service.health import mark_ready, start_health_server
 from decoder_service.inference import predict_with_scores
 from decoder_service.kafka_io import FeatureConsumer, IntentProducer
+from decoder_service.metrics import FEATURE_LATENCY_MS, INFERENCE_LATENCY_MS, INTENTS_PROCESSED
 from decoder_service.model_registry import ModelRegistry
 from decoder_service.smoothing import MajorityVoteSmoother
 
@@ -70,12 +71,14 @@ def run(cfg: Config) -> None:
 
             arrival_ns = time.time_ns()
             feature_latency_ms = max(0.0, (arrival_ns - fv.t_ns) / 1e6)
+            FEATURE_LATENCY_MS.observe(feature_latency_ms)
 
             feats_flat = np.array(fv.feats, dtype=np.float64)
 
             t_infer_start = time.monotonic()
             raw_class, class_scores = predict_with_scores(pipeline, feats_flat)
             inference_latency_ms = (time.monotonic() - t_infer_start) * 1000.0
+            INFERENCE_LATENCY_MS.observe(inference_latency_ms)
 
             smoother = smoothers.setdefault(
                 fv.patient_id, MajorityVoteSmoother(cfg.majority_vote_window)
@@ -94,6 +97,7 @@ def run(cfg: Config) -> None:
                 inference_latency_ms=inference_latency_ms,
             )
             processed += 1
+            INTENTS_PROCESSED.inc()
 
             if time.monotonic() - last_log_t > 5.0:
                 log.info("processed=%d patients=%d", processed, len(smoothers))

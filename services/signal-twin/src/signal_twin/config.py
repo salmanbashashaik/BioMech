@@ -21,9 +21,30 @@ def _env_int(name: str, default: int) -> int:
     return int(os.environ.get(name, default))
 
 
+def _pod_ordinal() -> int | None:
+    """StatefulSet pod names end in '-<ordinal>' (e.g. 'signal-twin-2'), set via
+    the Downward API into POD_NAME -- used to give each replica a distinct
+    patient identity and seed without per-replica config."""
+    pod_name = os.environ.get("POD_NAME", "")
+    suffix = pod_name.rsplit("-", 1)[-1] if "-" in pod_name else ""
+    return int(suffix) if suffix.isdigit() else None
+
+
+def _default_patient_id() -> str:
+    ordinal = _pod_ordinal()
+    return os.environ.get("POD_NAME") if ordinal is not None else "patient-001"
+
+
+def _default_seed(base: int) -> int:
+    ordinal = _pod_ordinal()
+    return base + ordinal if ordinal is not None else base
+
+
 @dataclass
 class Config:
-    patient_id: str = field(default_factory=lambda: os.environ.get("PATIENT_ID", "patient-001"))
+    patient_id: str = field(
+        default_factory=lambda: os.environ.get("PATIENT_ID") or _default_patient_id()
+    )
     num_channels: int = field(default_factory=lambda: _env_int("NUM_CHANNELS", 8))
     sample_rate_hz: int = field(default_factory=lambda: _env_int("SAMPLE_RATE_HZ", 1000))
     batch_ms: int = field(default_factory=lambda: _env_int("BATCH_MS", 20))
@@ -32,7 +53,7 @@ class Config:
     rest_s: float = field(default_factory=lambda: _env_float("TRIAL_REST_S", 2.0))
     ramp_s: float = field(default_factory=lambda: _env_float("TRIAL_RAMP_S", 0.15))
     speed_multiplier: float = field(default_factory=lambda: _env_float("SPEED_MULTIPLIER", 1.0))
-    seed: int = field(default_factory=lambda: _env_int("SEED", 42))
+    seed: int = field(default_factory=lambda: _default_seed(_env_int("SEED", 42)))
 
     kafka_bootstrap_servers: str = field(
         default_factory=lambda: os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "localhost:19092")

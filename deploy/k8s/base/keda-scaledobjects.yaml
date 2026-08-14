@@ -1,0 +1,75 @@
+# KEDA scales these directly on Kafka consumer group lag -- the actual
+# backpressure signal, not a CPU/memory proxy for it. No Prometheus
+# involved in the scaling decision itself; KEDA's kafka scaler queries
+# the broker directly (CLAUDE.md sec 3.4, Day 8).
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: feature-service-scaler
+  namespace: myolink
+spec:
+  scaleTargetRef:
+    name: feature-service
+  minReplicaCount: 1
+  maxReplicaCount: 4
+  pollingInterval: 5
+  cooldownPeriod: 30
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 5
+          policies:
+            - type: Pods
+              value: 2
+              periodSeconds: 15
+        scaleDown:
+          stabilizationWindowSeconds: 60
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: redpanda.myolink.svc.cluster.local:9092
+        consumerGroup: feature-service
+        topic: raw.emg
+        lagThreshold: "100"
+        offsetResetPolicy: latest
+        # allowIdleConsumers defaults to false -- KEDA won't scale past
+        # the number of partitions actually carrying lag, matching
+        # Kafka's real constraint (a partition has exactly one consumer
+        # per group; more replicas than that would just sit idle).
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: decoder-service-scaler
+  namespace: myolink
+spec:
+  scaleTargetRef:
+    name: decoder-service
+  minReplicaCount: 1
+  maxReplicaCount: 4
+  pollingInterval: 5
+  cooldownPeriod: 30
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 5
+          policies:
+            - type: Pods
+              value: 2
+              periodSeconds: 15
+        scaleDown:
+          stabilizationWindowSeconds: 60
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: redpanda.myolink.svc.cluster.local:9092
+        consumerGroup: decoder-service
+        topic: features
+        lagThreshold: "50"
+        offsetResetPolicy: latest
+        # allowIdleConsumers defaults to false -- KEDA won't scale past
+        # the number of partitions actually carrying lag, matching
+        # Kafka's real constraint (a partition has exactly one consumer
+        # per group; more replicas than that would just sit idle).

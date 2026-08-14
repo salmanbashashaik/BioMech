@@ -14,6 +14,7 @@ from hand_plant.actuator import HandActuator
 from hand_plant.config import Config
 from hand_plant.health import mark_ready, start_health_server
 from hand_plant.kafka_io import IntentConsumer, JointStateProducer
+from hand_plant.metrics import END_TO_END_LATENCY_MS, JOINT_STATES_PUBLISHED
 from hand_plant.postures import GRASP_POSTURES_DEG, GRASP_TARGET_FORCE_N
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -86,6 +87,7 @@ def run(cfg: Config) -> None:
             end_to_end_latency_ms = (
                 intent.feature_latency_ms + intent.inference_latency_ms + hop3_latency_ms
             )
+            END_TO_END_LATENCY_MS.observe(end_to_end_latency_ms)
 
             producer.publish(
                 patient_id=patient_id,
@@ -96,6 +98,7 @@ def run(cfg: Config) -> None:
                 grip_force_n=plant.grip_force_n,
                 end_to_end_latency_ms=end_to_end_latency_ms,
             )
+            JOINT_STATES_PUBLISHED.inc()
             processed += 1
 
             if time.monotonic() - last_log_t > 5.0:

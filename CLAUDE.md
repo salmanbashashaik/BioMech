@@ -397,11 +397,11 @@ you always have a working system to deepen, not a big-bang integration at the en
 ---
 
 ## 7. Success Criteria
-- [ ] Full loop runs on **Kubernetes** with all six services.
-- [ ] Simulated EMG → 3D hand responds in real time in the browser.
-- [ ] Measured **end-to-end latency ≤ 200 ms**, shown live.
-- [ ] **≥ 90%** offline grasp-classification accuracy on generated data.
-- [ ] **Autoscaling** on consumer lag demonstrably triggers under load.
+- [x] Full loop runs on **Kubernetes** with all six services.
+- [x] Simulated EMG → 3D hand responds in real time in the browser.
+- [x] Measured **end-to-end latency ≤ 200 ms**, shown live.
+- [x] **≥ 90%** offline grasp-classification accuracy on generated data.
+- [x] **Autoscaling** on consumer lag demonstrably triggers under load.
 - [ ] Graceful degradation under injected electrode shift / dropout.
 - [ ] One-command reproducible bring-up + recorded demo.
 

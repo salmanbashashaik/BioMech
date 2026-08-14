@@ -10,6 +10,7 @@ import time
 from feature_service.config import Config
 from feature_service.health import mark_ready, start_health_server
 from feature_service.kafka_io import FeatureProducer, RawEmgConsumer
+from feature_service.metrics import BATCHES_CONSUMED, WINDOWS_EMITTED
 from feature_service.storage import TimescaleWriter
 from feature_service.window_buffer import SlidingWindowBuffer
 
@@ -66,6 +67,7 @@ def run(cfg: Config) -> None:
 
             patient_id, samples = result
             batches_consumed += 1
+            BATCHES_CONSUMED.inc()
             t_ns_now = time.time_ns()
 
             if patient_id not in buffers:
@@ -97,6 +99,7 @@ def run(cfg: Config) -> None:
                     feats=feats,
                 )
                 windows_emitted += 1
+                WINDOWS_EMITTED.inc()
 
             for i in range(0, samples.shape[0], cfg.downsample_factor):
                 storage.add_downsampled(patient_id, t_ns_now, samples[i])
