@@ -162,6 +162,49 @@ services:
       TIMESCALE_USER: ${TIMESCALE_USER:-myolink}
       TIMESCALE_PASSWORD: ${TIMESCALE_PASSWORD:-myolink_dev_password}
 
+  # One-shot: generate a labeled dataset, train the LDA baseline, and
+  # upload it to MinIO. Not part of `make up` -- run explicitly with
+  # `docker compose run --rm training` whenever a model is needed/refreshed.
+  training:
+    build:
+      context: .
+      dockerfile: training/Dockerfile
+    image: myolink/training:dev
+    container_name: myolink-training
+    profiles: ["tools"]
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-myolink}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-myolink_dev_password}
+      MINIO_BUCKET_MODELS: ${MINIO_BUCKET_MODELS:-myolink-models}
+
+  decoder-service:
+    build:
+      context: .
+      dockerfile: services/decoder-service/Dockerfile
+    image: myolink/decoder-service:dev
+    container_name: myolink-decoder-service
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      topic-init:
+        condition: service_completed_successfully
+      minio:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      KAFKA_TOPIC_FEATURES: features
+      KAFKA_TOPIC_INTENT: intent
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-myolink}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-myolink_dev_password}
+      MINIO_BUCKET_MODELS: ${MINIO_BUCKET_MODELS:-myolink-models}
+      MODEL_FAMILY: lda
+      MODEL_VERSION: latest
+
 volumes:
   redpanda-data:
   timescale-data:

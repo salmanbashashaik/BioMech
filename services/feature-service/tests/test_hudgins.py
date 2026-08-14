@@ -50,5 +50,11 @@ def test_extract_features_shape_and_order(hand_window):
     for row in feats:
         np.testing.assert_allclose(
             row,
-            [mav(hand_window)[0], wl(hand_window)[0], zc(hand_window)[0], ssc(hand_window)[0], rms(hand_window)[0]],
+            [
+                mav(hand_window)[0],
+                wl(hand_window)[0],
+                zc(hand_window)[0],
+                ssc(hand_window)[0],
+                rms(hand_window)[0],
+            ],
         )

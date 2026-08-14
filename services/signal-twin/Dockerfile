@@ -17,7 +17,7 @@ RUN mkdir -p /app/myolink_pb && python -m grpc_tools.protoc \
 
 COPY services/signal-twin/src/ /app/src/
 
-ENV PYTHONPATH=/app/src:/app
+ENV PYTHONPATH=/app/src:/app:/app/myolink_pb
 ENV PYTHONUNBUFFERED=1
 
 CMD ["python", "-m", "signal_twin.main"]

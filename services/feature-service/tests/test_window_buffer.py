@@ -9,7 +9,9 @@ def test_emits_at_correct_hop_boundaries_regardless_of_push_chunking():
     of how the caller chunks pushes (mirrors signal-twin's 20ms batches vs.
     a 50ms hop not dividing evenly)."""
     window_samples, hop_samples = 5, 2
-    buf = SlidingWindowBuffer(num_channels=1, window_samples=window_samples, hop_samples=hop_samples)
+    buf = SlidingWindowBuffer(
+        num_channels=1, window_samples=window_samples, hop_samples=hop_samples
+    )
 
     total = 20
     full_sequence = np.arange(total, dtype=float)

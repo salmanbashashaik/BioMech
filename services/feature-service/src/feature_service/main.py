@@ -38,7 +38,9 @@ def run(cfg: Config) -> None:
         group_id=cfg.consumer_group_id,
         topic=cfg.topic_raw_emg,
     )
-    producer = FeatureProducer(bootstrap_servers=cfg.kafka_bootstrap_servers, topic=cfg.topic_features)
+    producer = FeatureProducer(
+        bootstrap_servers=cfg.kafka_bootstrap_servers, topic=cfg.topic_features
+    )
     dsn = (
         f"host={cfg.timescale_host} port={cfg.timescale_port} dbname={cfg.timescale_db} "
         f"user={cfg.timescale_user} password={cfg.timescale_password}"
@@ -110,7 +112,9 @@ def run(cfg: Config) -> None:
         producer.flush()
         storage.close()
         consumer.close()
-        log.info("stopped. batches_consumed=%d windows_emitted=%d", batches_consumed, windows_emitted)
+        log.info(
+            "stopped. batches_consumed=%d windows_emitted=%d", batches_consumed, windows_emitted
+        )
 
 
 def main() -> None:
