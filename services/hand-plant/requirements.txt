@@ -1,0 +1,4 @@
+numpy>=1.26,<2
+confluent-kafka>=2.5,<3
+grpcio-tools>=1.66,<2
+protobuf>=5,<8

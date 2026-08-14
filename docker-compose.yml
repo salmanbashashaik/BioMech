@@ -205,6 +205,41 @@ services:
       MODEL_FAMILY: lda
       MODEL_VERSION: latest
 
+  hand-plant:
+    build:
+      context: .
+      dockerfile: services/hand-plant/Dockerfile
+    image: myolink/hand-plant:dev
+    container_name: myolink-hand-plant
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      topic-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      KAFKA_TOPIC_INTENT: intent
+      KAFKA_TOPIC_JOINT_STATE: joint.state
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    image: myolink/api-gateway:dev
+    container_name: myolink-api-gateway
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      topic-init:
+        condition: service_completed_successfully
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      KAFKA_TOPIC_INTENT: intent
+      KAFKA_TOPIC_JOINT_STATE: joint.state
+      API_GATEWAY_PORT: "8080"
+
 volumes:
   redpanda-data:
   timescale-data:

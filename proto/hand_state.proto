@@ -16,6 +16,14 @@ message JointState {
   repeated float joint_angles_deg = 4;
   float grip_force_n = 5;
 
-  // End-to-end pipeline latency for the window that produced this state (ms).
+  // Cumulative measured pipeline latency (ms) from the moment the analysis
+  // window became ready (feature-service's publish time) through actuation:
+  // decoder's feature-transport + inference latency, plus the intent ->
+  // hand-plant transport latency. Excludes the ~window_ms acquisition delay
+  // inherent to windowing itself (CLAUDE.md sec 2.4).
   float end_to_end_latency_ms = 6;
+
+  // Correlates back to FeatureVector/Intent.window_id for cross-stage
+  // latency analysis (CLAUDE.md sec 4.5).
+  uint64 window_id = 7;
 }
