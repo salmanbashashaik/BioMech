@@ -139,6 +139,29 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
       KAFKA_TOPIC_RAW_EMG: raw.emg
 
+  feature-service:
+    build:
+      context: .
+      dockerfile: services/feature-service/Dockerfile
+    image: myolink/feature-service:dev
+    container_name: myolink-feature-service
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      topic-init:
+        condition: service_completed_successfully
+      timescaledb:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      KAFKA_TOPIC_RAW_EMG: raw.emg
+      KAFKA_TOPIC_FEATURES: features
+      TIMESCALE_HOST: timescaledb
+      TIMESCALE_PORT: "5432"
+      TIMESCALE_DB: ${TIMESCALE_DB:-myolink}
+      TIMESCALE_USER: ${TIMESCALE_USER:-myolink}
+      TIMESCALE_PASSWORD: ${TIMESCALE_PASSWORD:-myolink_dev_password}
+
 volumes:
   redpanda-data:
   timescale-data:

@@ -34,6 +34,18 @@ jobs:
         run: ruff check services training
       - name: ruff format --check
         run: ruff format --check services training
+      - name: Test each Python service
+        run: |
+          set -e
+          for svc in services/*/; do
+            if [ -f "$svc/pytest.ini" ]; then
+              echo "::group::pytest $svc"
+              pip install --quiet -r "$svc/requirements.txt" pytest
+              PYTHON=python bash scripts/gen_proto.sh "$(basename "$svc")"
+              (cd "$svc" && python -m pytest -q)
+              echo "::endgroup::"
+            fi
+          done
 
   web-ui:
     name: web-ui — lint & build
@@ -71,7 +83,7 @@ jobs:
       - name: Build ${{ matrix.service }} image
         run: |
           if [ -f services/${{ matrix.service }}/Dockerfile ]; then
-            docker build -t myolink/${{ matrix.service }}:ci services/${{ matrix.service }}
+            docker build -f services/${{ matrix.service }}/Dockerfile -t myolink/${{ matrix.service }}:ci .
           else
             echo "No Dockerfile yet for ${{ matrix.service }} — skipping (scaffolded later in sprint)."
           fi
