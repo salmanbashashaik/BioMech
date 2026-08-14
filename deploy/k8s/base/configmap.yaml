@@ -26,3 +26,10 @@ data:
   # replica from its StatefulSet pod ordinal (see signal-twin.yaml) so
   # scaling replicas produces genuinely distinct Kafka partition keys.
   API_GATEWAY_PORT: "8080"
+
+  # Day 9 control-plane routing: api-gateway proxies fault-injection
+  # toggles to the signal-twin pod for the requesting patient (headless
+  # StatefulSet Service, so pods are addressable individually) and
+  # /retrain to decoder-service's ClusterIP Service (any replica).
+  SIGNAL_TWIN_CONTROL_HOST_TEMPLATE: "{patient_id}.signal-twin.myolink.svc.cluster.local:8001"
+  DECODER_CONTROL_HOST: "decoder-service:8001"

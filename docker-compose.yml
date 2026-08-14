@@ -239,6 +239,11 @@ services:
       KAFKA_TOPIC_INTENT: intent
       KAFKA_TOPIC_JOINT_STATE: joint.state
       API_GATEWAY_PORT: "8080"
+      # Compose has a single signal-twin/decoder-service instance each, so
+      # no {patient_id} templating is needed (see k8s configmap.yaml for
+      # the per-pod-addressed version).
+      SIGNAL_TWIN_CONTROL_HOST_TEMPLATE: signal-twin:8001
+      DECODER_CONTROL_HOST: decoder-service:8001
 
 volumes:
   redpanda-data:

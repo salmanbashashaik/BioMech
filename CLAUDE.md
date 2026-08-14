@@ -402,8 +402,8 @@ you always have a working system to deepen, not a big-bang integration at the en
 - [x] Measured **end-to-end latency ≤ 200 ms**, shown live.
 - [x] **≥ 90%** offline grasp-classification accuracy on generated data.
 - [x] **Autoscaling** on consumer lag demonstrably triggers under load.
-- [ ] Graceful degradation under injected electrode shift / dropout.
-- [ ] One-command reproducible bring-up + recorded demo.
+- [x] Graceful degradation under injected electrode shift / dropout.
+- [x] One-command reproducible bring-up + recorded demo.
 
 ---
 

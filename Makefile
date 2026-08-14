@@ -45,9 +45,17 @@ web-dev:
 clean:
 	docker compose down -v
 
-## Create the local kind cluster (idempotent).
+KEDA_VERSION := 2.20.2
+
+## Create the local kind cluster (idempotent) and install the KEDA operator
+## CRDs/RBAC that keda-scaledobjects.yaml depends on -- without this,
+## `kubectl apply -k` fails with "no matches for kind ScaledObject" on a
+## fresh cluster (KEDA isn't a kind/kubeadm addon, it's a separate operator).
 k8s-cluster:
 	kind get clusters 2>/dev/null | grep -qx myolink || kind create cluster --name myolink
+	kubectl apply --server-side -f https://github.com/kedacore/keda/releases/download/v$(KEDA_VERSION)/keda-$(KEDA_VERSION)-core.yaml
+	kubectl -n keda rollout status deployment/keda-operator --timeout=120s
+	kubectl -n keda rollout status deployment/keda-metrics-apiserver --timeout=120s
 
 ## Build all five app images (same Dockerfiles as Compose).
 k8s-build:

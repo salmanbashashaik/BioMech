@@ -62,6 +62,7 @@ class Config:
         default_factory=lambda: os.environ.get("KAFKA_TOPIC_RAW_EMG", "raw.emg")
     )
     health_port: int = field(default_factory=lambda: _env_int("HEALTH_PORT", 8000))
+    control_port: int = field(default_factory=lambda: _env_int("CONTROL_PORT", 8001))
 
     realism: RealismConfig = field(
         default_factory=lambda: RealismConfig(

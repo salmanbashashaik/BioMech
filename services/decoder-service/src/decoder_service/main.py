@@ -10,11 +10,14 @@ import time
 import numpy as np
 
 from decoder_service.config import Config
+from decoder_service.control import start_control_server
 from decoder_service.health import mark_ready, start_health_server
 from decoder_service.inference import predict_with_scores
 from decoder_service.kafka_io import FeatureConsumer, IntentProducer
 from decoder_service.metrics import FEATURE_LATENCY_MS, INFERENCE_LATENCY_MS, INTENTS_PROCESSED
+from decoder_service.model_holder import ModelHolder
 from decoder_service.model_registry import ModelRegistry
+from decoder_service.model_watcher import start_model_watcher
 from decoder_service.smoothing import MajorityVoteSmoother
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -47,6 +50,7 @@ def run(cfg: Config) -> None:
         model_version,
         metadata["metrics"]["accuracy"],
     )
+    holder = ModelHolder(pipeline, metadata, model_version)
 
     consumer = FeatureConsumer(
         bootstrap_servers=cfg.kafka_bootstrap_servers,
@@ -56,6 +60,8 @@ def run(cfg: Config) -> None:
     producer = IntentProducer(bootstrap_servers=cfg.kafka_bootstrap_servers, topic=cfg.topic_intent)
 
     start_health_server(cfg.health_port)
+    start_model_watcher(registry, holder, cfg.model_family, cfg.model_watch_poll_interval_s)
+    start_control_server(cfg.control_port, holder, cfg.model_family, cfg.retrain_trials_per_class)
     mark_ready()
 
     smoothers: dict[str, MajorityVoteSmoother] = {}
@@ -75,6 +81,7 @@ def run(cfg: Config) -> None:
 
             feats_flat = np.array(fv.feats, dtype=np.float64)
 
+            pipeline, _, model_version = holder.current
             t_infer_start = time.monotonic()
             raw_class, class_scores = predict_with_scores(pipeline, feats_flat)
             inference_latency_ms = (time.monotonic() - t_infer_start) * 1000.0

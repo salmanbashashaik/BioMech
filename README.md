@@ -38,11 +38,19 @@ describing its role and current implementation status.
 
 ## Status
 
-Day 8 of the 10-day sprint: Prometheus + Grafana for the pipeline latency
-budget, and KEDA autoscaling `feature-service`/`decoder-service` directly
-on Kafka consumer-group lag — verified scaling 1 → 4 replicas under a
-simulated 5-patient load, with Kafka's consumer-group protocol confirmed
-to have genuinely rebalanced partitions across the new replicas. See
-CLAUDE.md §6 for the day-by-day plan and checkpoints, and
+Day 10 — all 7 success criteria in CLAUDE.md §7 checked off. On top of
+Day 9's fault-injection control plane (electrode shift, packet dropout,
+fatigue — toggled from the UI's Robustness panel, applied live with no
+restart) and `/retrain` hot-swap (every decoder-service replica picks up
+a newly trained model within seconds via a MinIO-poll watcher, verified
+under KEDA-scaled replicas): `make k8s-deploy` is now a genuinely
+from-scratch one-command bring-up (it was quietly depending on a manually
+installed KEDA operator until this was caught by tearing the cluster down
+and rebuilding it), CI is green end-to-end (verified with the exact
+per-service `requirements.txt` + Python 3.11 CI uses, not just the shared
+dev environment — which caught one pre-existing float32-precision test
+bug along the way), and the demo has been recorded live against the real
+kind cluster. See CLAUDE.md §6 for the day-by-day plan and checkpoints,
+§7 for the success-criteria checklist, and
 [deploy/README.md](./deploy/README.md) for how to reproduce the
-autoscaling demo.
+autoscaling and fault-injection demos.

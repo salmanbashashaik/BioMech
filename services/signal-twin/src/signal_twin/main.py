@@ -5,9 +5,11 @@ from __future__ import annotations
 import logging
 import signal
 import sys
+import threading
 import time
 
 from signal_twin.config import Config
+from signal_twin.control import start_control_server
 from signal_twin.emg_model import EmgChannelBank, TrialSchedule
 from signal_twin.health import mark_ready, start_health_server
 from signal_twin.metrics import BATCHES_DROPPED, BATCHES_PUBLISHED
@@ -54,6 +56,7 @@ def run(cfg: Config) -> None:
     producer = EmgProducer(bootstrap_servers=cfg.kafka_bootstrap_servers, topic=cfg.kafka_topic)
 
     start_health_server(cfg.health_port)
+    start_control_server(cfg.control_port, cfg.realism, threading.Lock())
     mark_ready()
 
     batch_period_s = cfg.batch_ms / 1000.0

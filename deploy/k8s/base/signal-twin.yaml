@@ -36,6 +36,8 @@ spec:
           ports:
             - containerPort: 8000
               name: health
+            - containerPort: 8001
+              name: control
           readinessProbe:
             httpGet: { path: /healthz, port: 8000 }
             initialDelaySeconds: 3
@@ -49,7 +51,9 @@ spec:
             limits: { cpu: 500m, memory: 256Mi }
 ---
 # Headless Service required to give the StatefulSet's pods stable DNS
-# identities; nothing calls into signal-twin so this has no other purpose.
+# identities -- api-gateway addresses individual pods directly (e.g.
+# signal-twin-0.signal-twin.myolink.svc...:8001) to route Day 9 live
+# fault-injection control to the right patient's replica.
 apiVersion: v1
 kind: Service
 metadata:
@@ -61,3 +65,6 @@ spec:
     app: signal-twin
   ports:
     - port: 8000
+      name: health
+    - port: 8001
+      name: control

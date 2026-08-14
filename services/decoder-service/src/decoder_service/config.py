@@ -28,6 +28,9 @@ class Config:
 
     majority_vote_window: int = None
     health_port: int = None
+    control_port: int = None
+    model_watch_poll_interval_s: float = None
+    retrain_trials_per_class: int = None
 
     def __post_init__(self) -> None:
         self.kafka_bootstrap_servers = self.kafka_bootstrap_servers or os.environ.get(
@@ -61,3 +64,10 @@ class Config:
 
         self.majority_vote_window = self.majority_vote_window or _env_int("MAJORITY_VOTE_WINDOW", 5)
         self.health_port = self.health_port or _env_int("HEALTH_PORT", 8000)
+        self.control_port = self.control_port or _env_int("CONTROL_PORT", 8001)
+        self.model_watch_poll_interval_s = self.model_watch_poll_interval_s or float(
+            os.environ.get("MODEL_WATCH_POLL_INTERVAL_S", "5")
+        )
+        self.retrain_trials_per_class = self.retrain_trials_per_class or _env_int(
+            "RETRAIN_TRIALS_PER_CLASS", 8
+        )

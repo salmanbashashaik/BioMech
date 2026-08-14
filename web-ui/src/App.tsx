@@ -4,6 +4,7 @@ import { ConnectionStatus } from "./components/ConnectionStatus";
 import { Hand3D } from "./components/Hand3D";
 import { IntentPanel } from "./components/IntentPanel";
 import { LatencyPanel } from "./components/LatencyPanel";
+import { RobustnessPanel } from "./components/RobustnessPanel";
 import { connectMyoLinkSocket } from "./ws/connect";
 
 export function App() {
@@ -22,6 +23,7 @@ export function App() {
         <aside className="sidebar">
           <IntentPanel />
           <LatencyPanel />
+          <RobustnessPanel />
         </aside>
       </div>
     </main>

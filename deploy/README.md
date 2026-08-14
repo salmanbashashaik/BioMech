@@ -8,9 +8,19 @@ scale (one environment, no value overlays yet).
 ## Quickstart
 
 ```bash
-make k8s-deploy   # kind create cluster, build 6 images, load them, kubectl apply -k
+make k8s-deploy   # kind create cluster, install KEDA, build 6 images, load them, kubectl apply -k
 make k8s-ps       # kubectl -n myolink get pods,jobs
 ```
+
+This is genuinely one command from nothing: `k8s-cluster` (the first step of
+`k8s-deploy`) also installs the KEDA operator's CRDs/RBAC that
+`keda-scaledobjects.yaml` depends on and waits for it to be ready before
+`k8s-apply` runs. KEDA isn't a kind/kubeadm addon -- it's a separate
+operator -- so without this, `kubectl apply -k` on a genuinely fresh
+cluster fails with `no matches for kind "ScaledObject"` (found the hard
+way: KEDA had been installed manually in an earlier session and was never
+captured anywhere, so `make k8s-deploy` silently depended on that
+leftover state until the cluster was rebuilt from scratch to verify it).
 
 Then reach the UI:
 
@@ -40,6 +50,37 @@ kubectl -n myolink scale statefulset signal-twin --replicas=1   # back to baseli
 ```
 
 Verified during Day 8: both `feature-service` and `decoder-service` scaled 1 → 4 replicas within ~30s of 5 simulated patients coming online, and `kubectl exec ... rpk group describe feature-service` confirmed Kafka's consumer-group protocol had genuinely rebalanced partitions across the new replicas (4 distinct member IDs, each owning different `raw.emg` partitions) — not just cosmetic pod count growth.
+
+## Fault-injection & retrain demo (Day 9)
+
+`signal-twin` and `decoder-service` each run a second REST server on
+port 8001 (independent of the `/healthz`/`/metrics` probe port), and
+`api-gateway` proxies to it under `/api/control/*` — the UI's Robustness
+panel drives this, or hit it directly:
+
+```bash
+kubectl -n myolink port-forward svc/api-gateway 8080:8080
+
+# toggle electrode shift + dropout on for the running patient
+curl -s -X POST localhost:8080/api/control/fault-injection \
+  -H 'Content-Type: application/json' \
+  -d '{"patientId":"signal-twin-0","electrodeShiftEnabled":true,"electrodeShiftMagnitude":0.3,"dropoutEnabled":true,"dropoutProbability":0.15}'
+
+# retrain the LDA baseline and hot-swap it -- no restart, ~1s
+curl -s -X POST localhost:8080/api/control/retrain
+```
+
+`signal-twin` is a headless StatefulSet, so `api-gateway` resolves
+`{patientId}.signal-twin.myolink.svc.cluster.local:8001` per request
+(`SIGNAL_TWIN_CONTROL_HOST_TEMPLATE` in `configmap.yaml`) — the fault
+lands on the correct patient's pod even with multiple replicas.
+`decoder-service` didn't have a Service at all before this (Kafka was its
+only interface); `decoder-service.yaml` now also defines one exposing
+port 8001, since `/retrain` needs to be reachable. Because
+`decoder-service` is KEDA-scaled, retrain runs on whichever replica
+`decoder-service:8001` happens to route to; every replica independently
+polls MinIO's `latest.json` (`model_watcher.py`) and hot-swaps itself
+within a few seconds, so scaling doesn't break the hot-swap.
 
 ## Known rough edges
 

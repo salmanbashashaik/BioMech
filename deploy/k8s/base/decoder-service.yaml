@@ -27,6 +27,8 @@ spec:
           ports:
             - containerPort: 8000
               name: health
+            - containerPort: 8001
+              name: control
           readinessProbe:
             httpGet: { path: /healthz, port: 8000 }
             initialDelaySeconds: 5
@@ -38,3 +40,20 @@ spec:
           resources:
             requests: { cpu: 150m, memory: 256Mi }
             limits: { cpu: 750m, memory: 512Mi }
+---
+# ClusterIP Service so api-gateway can reach /control/retrain (CLAUDE.md
+# sec 4.4, Day 9). Kafka is decoder-service's only other interface, so
+# this Service didn't exist before -- any KEDA-scaled replica can serve a
+# retrain request, since the model-watcher thread propagates the result to
+# the others via MinIO's latest.json pointer (see model_watcher.py).
+apiVersion: v1
+kind: Service
+metadata:
+  name: decoder-service
+  namespace: myolink
+spec:
+  selector:
+    app: decoder-service
+  ports:
+    - port: 8001
+      name: control

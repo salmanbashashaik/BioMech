@@ -151,3 +151,78 @@ body {
   height: 8px;
   border-radius: 50%;
 }
+
+.toggle-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  margin-bottom: 0.4rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.toggle-row:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.toggle-row-on {
+  border-color: #e0764a;
+}
+
+.toggle-pill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: #1c2636;
+  border-radius: 999px;
+  padding: 0.15rem 0.5rem;
+}
+
+.toggle-pill-on {
+  color: #0a0e16;
+  background: #e0764a;
+}
+
+.panel-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0.75rem 0;
+}
+
+.btn {
+  width: 100%;
+  background: #1c2636;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 0.5rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  margin-top: 0.4rem;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.status-error {
+  color: #d9534f;
+}
+
+.status-success {
+  color: #5ec98f;
+}
+
+.muted-note {
+  color: var(--muted);
+  font-style: italic;
+}
