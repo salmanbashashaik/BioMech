@@ -24,4 +24,5 @@ COPY services/hand-plant/src/ services/hand-plant/src/
 ENV PYTHONPATH=/app/services/hand-plant/src:/app:/app/myolink_pb
 ENV PYTHONUNBUFFERED=1
 
+EXPOSE 8000
 CMD ["python", "-m", "hand_plant.main"]

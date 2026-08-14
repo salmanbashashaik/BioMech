@@ -23,6 +23,7 @@ dist/
 
 # Docker / K8s
 *.local.yaml
+deploy/k8s/base/timescaledb-init.sql
 
 # Data & artifacts (local dev only — real data lives in MinIO/Timescale)
 data/

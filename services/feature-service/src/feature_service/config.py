@@ -30,6 +30,7 @@ class Config:
 
     downsample_factor: int = None
     db_flush_every: int = None
+    health_port: int = None
 
     def __post_init__(self) -> None:
         self.num_channels = self.num_channels or _env_int("NUM_CHANNELS", 8)
@@ -58,6 +59,7 @@ class Config:
 
         self.downsample_factor = self.downsample_factor or _env_int("DOWNSAMPLE_FACTOR", 20)
         self.db_flush_every = self.db_flush_every or _env_int("DB_FLUSH_EVERY", 10)
+        self.health_port = self.health_port or _env_int("HEALTH_PORT", 8000)
 
     @property
     def window_samples(self) -> int:

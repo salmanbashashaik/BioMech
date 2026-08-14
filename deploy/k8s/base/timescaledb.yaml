@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timescaledb
+  namespace: myolink
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # single-writer DB with a PV -- never run two at once
+  selector:
+    matchLabels:
+      app: timescaledb
+  template:
+    metadata:
+      labels:
+        app: timescaledb
+    spec:
+      containers:
+        - name: timescaledb
+          image: timescale/timescaledb:2.17.2-pg16
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef: { name: myolink-config, key: TIMESCALE_DB }
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef: { name: myolink-secrets, key: TIMESCALE_USER }
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: myolink-secrets, key: TIMESCALE_PASSWORD }
+          ports:
+            - containerPort: 5432
+              name: postgres
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "myolink", "-d", "myolink"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "myolink", "-d", "myolink"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init-sql
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: init-sql
+          configMap:
+            name: timescaledb-init-sql
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: timescaledb
+  namespace: myolink
+spec:
+  selector:
+    app: timescaledb
+  ports:
+    - port: 5432
+      targetPort: 5432

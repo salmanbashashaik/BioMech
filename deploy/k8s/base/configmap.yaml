@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: myolink-config
+  namespace: myolink
+data:
+  KAFKA_BOOTSTRAP_SERVERS: "redpanda:9092"
+  KAFKA_TOPIC_RAW_EMG: "raw.emg"
+  KAFKA_TOPIC_FEATURES: "features"
+  KAFKA_TOPIC_INTENT: "intent"
+  KAFKA_TOPIC_JOINT_STATE: "joint.state"
+
+  TIMESCALE_HOST: "timescaledb"
+  TIMESCALE_PORT: "5432"
+  TIMESCALE_DB: "myolink"
+
+  MINIO_ENDPOINT: "minio:9000"
+  MINIO_BUCKET_MODELS: "myolink-models"
+  MINIO_BUCKET_DATASETS: "myolink-datasets"
+  MINIO_SECURE: "false"
+
+  MODEL_FAMILY: "lda"
+  MODEL_VERSION: "latest"
+
+  PATIENT_ID: "patient-001"
+  API_GATEWAY_PORT: "8080"

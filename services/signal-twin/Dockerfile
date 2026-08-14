@@ -20,4 +20,5 @@ COPY services/signal-twin/src/ /app/src/
 ENV PYTHONPATH=/app/src:/app:/app/myolink_pb
 ENV PYTHONUNBUFFERED=1
 
+EXPOSE 8000
 CMD ["python", "-m", "signal_twin.main"]

@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: training
+  namespace: myolink
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: training
+          image: myolink/training:dev
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef: { name: myolink-config }
+            - secretRef: { name: myolink-secrets }
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi

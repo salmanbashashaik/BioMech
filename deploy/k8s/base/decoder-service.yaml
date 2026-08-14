@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: decoder-service
+  namespace: myolink
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: decoder-service
+  template:
+    metadata:
+      labels:
+        app: decoder-service
+    spec:
+      containers:
+        - name: decoder-service
+          image: myolink/decoder-service:dev
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef: { name: myolink-config }
+            - secretRef: { name: myolink-secrets }
+          ports:
+            - containerPort: 8000
+              name: health
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 150m, memory: 256Mi }
+            limits: { cpu: 750m, memory: 512Mi }

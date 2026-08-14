@@ -21,6 +21,7 @@ class Config:
     max_deg_per_s: float = None
     force_tau_s: float = None
     max_force_per_s: float = None
+    health_port: int = None
 
     def __post_init__(self) -> None:
         self.kafka_bootstrap_servers = self.kafka_bootstrap_servers or os.environ.get(
@@ -38,3 +39,4 @@ class Config:
         self.max_deg_per_s = self.max_deg_per_s or _env_float("MAX_DEG_PER_S", 400.0)
         self.force_tau_s = self.force_tau_s or _env_float("FORCE_TAU_S", 0.20)
         self.max_force_per_s = self.max_force_per_s or _env_float("MAX_FORCE_PER_S", 150.0)
+        self.health_port = self.health_port or int(os.environ.get("HEALTH_PORT", "8000"))

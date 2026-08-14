@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feature-service
+  namespace: myolink
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: feature-service
+  template:
+    metadata:
+      labels:
+        app: feature-service
+    spec:
+      containers:
+        - name: feature-service
+          image: myolink/feature-service:dev
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef: { name: myolink-config }
+            - secretRef: { name: myolink-secrets }
+          ports:
+            - containerPort: 8000
+              name: health
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 150m, memory: 192Mi }
+            limits: { cpu: 750m, memory: 384Mi }

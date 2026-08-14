@@ -10,6 +10,7 @@ import time
 import numpy as np
 
 from decoder_service.config import Config
+from decoder_service.health import mark_ready, start_health_server
 from decoder_service.inference import predict_with_scores
 from decoder_service.kafka_io import FeatureConsumer, IntentProducer
 from decoder_service.model_registry import ModelRegistry
@@ -52,6 +53,9 @@ def run(cfg: Config) -> None:
         topic=cfg.topic_features,
     )
     producer = IntentProducer(bootstrap_servers=cfg.kafka_bootstrap_servers, topic=cfg.topic_intent)
+
+    start_health_server(cfg.health_port)
+    mark_ready()
 
     smoothers: dict[str, MajorityVoteSmoother] = {}
 

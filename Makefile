@@ -1,4 +1,5 @@
-.PHONY: up down ps logs topics buckets proto lint fmt web-install web-dev clean
+.PHONY: up down ps logs topics buckets proto lint fmt web-install web-dev clean \
+        k8s-cluster k8s-build k8s-load k8s-apply k8s-deploy k8s-ps k8s-down
 
 ## Bring up Redpanda + TimescaleDB + MinIO and run the topic/bucket init jobs.
 up:
@@ -43,3 +44,37 @@ web-dev:
 
 clean:
 	docker compose down -v
+
+## Create the local kind cluster (idempotent).
+k8s-cluster:
+	kind get clusters 2>/dev/null | grep -qx myolink || kind create cluster --name myolink
+
+## Build all five app images (same Dockerfiles as Compose).
+k8s-build:
+	docker build -f services/signal-twin/Dockerfile -t myolink/signal-twin:dev .
+	docker build -f services/feature-service/Dockerfile -t myolink/feature-service:dev .
+	docker build -f services/decoder-service/Dockerfile -t myolink/decoder-service:dev .
+	docker build -f services/hand-plant/Dockerfile -t myolink/hand-plant:dev .
+	docker build -f services/api-gateway/Dockerfile -t myolink/api-gateway:dev .
+	docker build -f training/Dockerfile -t myolink/training:dev .
+
+## Load images into the kind cluster's containerd (not a registry push).
+k8s-load:
+	kind load docker-image myolink/signal-twin:dev myolink/feature-service:dev \
+		myolink/decoder-service:dev myolink/hand-plant:dev myolink/api-gateway:dev \
+		myolink/training:dev --name myolink
+
+## Apply the Kustomize manifests.
+k8s-apply:
+	cp scripts/sql/init_timescale.sql deploy/k8s/base/timescaledb-init.sql
+	kubectl apply -k deploy/k8s/base
+
+## Full bring-up: cluster + images + load + apply.
+k8s-deploy: k8s-cluster k8s-build k8s-load k8s-apply
+	kubectl -n myolink get pods
+
+k8s-ps:
+	kubectl -n myolink get pods,jobs
+
+k8s-down:
+	kind delete cluster --name myolink

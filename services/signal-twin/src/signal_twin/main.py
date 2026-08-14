@@ -9,6 +9,7 @@ import time
 
 from signal_twin.config import Config
 from signal_twin.emg_model import EmgChannelBank, TrialSchedule
+from signal_twin.health import mark_ready, start_health_server
 from signal_twin.producer import EmgProducer, now_ns
 from signal_twin.realism import RealismInjector
 
@@ -50,6 +51,9 @@ def run(cfg: Config) -> None:
         seed=cfg.seed + 1,
     )
     producer = EmgProducer(bootstrap_servers=cfg.kafka_bootstrap_servers, topic=cfg.kafka_topic)
+
+    start_health_server(cfg.health_port)
+    mark_ready()
 
     batch_period_s = cfg.batch_ms / 1000.0
     t = 0.0

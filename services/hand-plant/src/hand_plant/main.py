@@ -12,6 +12,7 @@ from signal_twin.grasp_templates import GraspClass  # path set up by hand_plant/
 
 from hand_plant.actuator import HandActuator
 from hand_plant.config import Config
+from hand_plant.health import mark_ready, start_health_server
 from hand_plant.kafka_io import IntentConsumer, JointStateProducer
 from hand_plant.postures import GRASP_POSTURES_DEG, GRASP_TARGET_FORCE_N
 
@@ -38,6 +39,9 @@ def run(cfg: Config) -> None:
     producer = JointStateProducer(
         bootstrap_servers=cfg.kafka_bootstrap_servers, topic=cfg.topic_joint_state
     )
+
+    start_health_server(cfg.health_port)
+    mark_ready()
 
     plants: dict[str, HandActuator] = {}
     last_update_s: dict[str, float] = {}

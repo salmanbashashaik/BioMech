@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: minio-init
+  namespace: myolink
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: minio-init
+          image: minio/mc:RELEASE.2024-10-08T09-37-26Z
+          env:
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: { name: myolink-secrets, key: MINIO_ACCESS_KEY }
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef: { name: myolink-secrets, key: MINIO_SECRET_KEY }
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              mc alias set local http://minio:9000 "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY"
+              mc mb -p local/myolink-models
+              mc mb -p local/myolink-datasets
+              mc ls local

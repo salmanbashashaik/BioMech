@@ -27,6 +27,7 @@ class Config:
     model_version: str = None  # "latest" resolves via <family>/latest.json
 
     majority_vote_window: int = None
+    health_port: int = None
 
     def __post_init__(self) -> None:
         self.kafka_bootstrap_servers = self.kafka_bootstrap_servers or os.environ.get(
@@ -59,3 +60,4 @@ class Config:
         self.model_version = self.model_version or os.environ.get("MODEL_VERSION", "latest")
 
         self.majority_vote_window = self.majority_vote_window or _env_int("MAJORITY_VOTE_WINDOW", 5)
+        self.health_port = self.health_port or _env_int("HEALTH_PORT", 8000)

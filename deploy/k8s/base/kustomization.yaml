@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: myolink
+
+configMapGenerator:
+  - name: timescaledb-init-sql
+    files:
+      # Copied from scripts/sql/init_timescale.sql by `make k8s-apply`
+      # (kustomize's file sandbox forbids referencing paths outside this dir).
+      - 01_init.sql=timescaledb-init.sql
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - redpanda.yaml
+  - timescaledb.yaml
+  - minio.yaml
+  - topic-init-job.yaml
+  - minio-init-job.yaml
+  - training-job.yaml
+  - signal-twin.yaml
+  - feature-service.yaml
+  - decoder-service.yaml
+  - hand-plant.yaml
+  - api-gateway.yaml

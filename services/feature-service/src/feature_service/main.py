@@ -8,6 +8,7 @@ import sys
 import time
 
 from feature_service.config import Config
+from feature_service.health import mark_ready, start_health_server
 from feature_service.kafka_io import FeatureProducer, RawEmgConsumer
 from feature_service.storage import TimescaleWriter
 from feature_service.window_buffer import SlidingWindowBuffer
@@ -46,6 +47,9 @@ def run(cfg: Config) -> None:
         f"user={cfg.timescale_user} password={cfg.timescale_password}"
     )
     storage = TimescaleWriter(dsn, flush_every=cfg.db_flush_every)
+
+    start_health_server(cfg.health_port)
+    mark_ready()
 
     buffers: dict[str, SlidingWindowBuffer] = {}
     sample_counters: dict[str, int] = {}

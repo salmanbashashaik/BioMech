@@ -25,6 +25,12 @@ Redpanda Console: http://localhost:8090
 MinIO Console: http://localhost:9001 (login: values from `.env`)
 api-gateway: http://localhost:8080/healthz
 
+Or run the whole thing on Kubernetes instead — see [deploy/README.md](./deploy/README.md):
+
+```bash
+make k8s-deploy && make k8s-ps
+```
+
 ## Repository layout
 
 See CLAUDE.md §5.4. Each `services/*` directory has its own README
@@ -32,7 +38,7 @@ describing its role and current implementation status.
 
 ## Status
 
-Day 6 of the 10-day sprint: full pipeline (EMG → features → intent →
-joint.state) live end-to-end, with a browser-verified 3D hand UI driven by
-the real classifier output. See CLAUDE.md §6 for the day-by-day plan and
-checkpoints.
+Day 7 of the 10-day sprint: the full stack (8 Deployments, 3 init Jobs)
+runs on a local `kind` cluster with liveness/readiness probes, alongside
+the Compose-based dev workflow. See CLAUDE.md §6 for the day-by-day plan
+and checkpoints.

@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: topic-init
+  namespace: myolink
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: topic-init
+          image: docker.redpanda.com/redpandadata/redpanda:v24.2.18
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -e
+              # rpk cluster health's flag surface for remote brokers is
+              # version-fragile; a raw TCP check on the Kafka port is more
+              # robust than parsing its output.
+              until (echo > /dev/tcp/redpanda/9092) 2>/dev/null; do
+                echo "waiting for redpanda..."
+                sleep 2
+              done
+              for topic in raw.emg features intent joint.state; do
+                rpk topic create "$topic" --brokers redpanda:9092 --partitions 6 --replicas 1 || true
+              done
+              rpk topic list --brokers redpanda:9092
