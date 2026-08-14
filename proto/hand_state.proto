@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package myolink.v1;
+
+import "intent.proto";
+
+// Simulated actuator/proprioceptive state of the prosthetic hand.
+// Topic: joint.state
+message JointState {
+  string patient_id = 1;
+  int64 t_ns = 2;
+  GraspClass commanded_grasp = 3;
+
+  // Joint angle order: [thumb_mcp, thumb_ip, index_mcp, index_pip,
+  // middle_mcp, middle_pip, ring_mcp, ring_pip, pinky_mcp, pinky_pip]
+  repeated float joint_angles_deg = 4;
+  float grip_force_n = 5;
+
+  // End-to-end pipeline latency for the window that produced this state (ms).
+  float end_to_end_latency_ms = 6;
+}

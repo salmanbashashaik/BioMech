@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package myolink.v1;
+
+// REST/gRPC control-plane messages served by api-gateway / decoder-service.
+// Not published to Kafka.
+
+message DecoderConfig {
+  string patient_id = 1;
+  string active_model_version = 2;
+  uint32 majority_vote_window = 3;  // number of consecutive windows to smooth over
+}
+
+message RetrainRequest {
+  string patient_id = 1;
+  string dataset_uri = 2;   // MinIO object path
+  string model_family = 3;  // "lda" | "cnn1d"
+}
+
+message RetrainResponse {
+  string job_id = 1;
+  string status = 2;        // "queued" | "running" | "done" | "failed"
+  string model_version = 3; // populated when status == "done"
+}
+
+message FaultInjectionConfig {
+  string patient_id = 1;
+  bool electrode_shift_enabled = 2;
+  float electrode_shift_magnitude = 3; // gain drift fraction, e.g. 0.2
+  bool dropout_enabled = 4;
+  float dropout_probability = 5;       // per-batch packet loss probability
+  bool fatigue_enabled = 6;
+}

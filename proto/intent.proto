@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package myolink.v1;
+
+enum GraspClass {
+  GRASP_CLASS_UNSPECIFIED = 0;
+  GRASP_CLASS_REST = 1;
+  GRASP_CLASS_POWER_GRIP = 2;
+  GRASP_CLASS_TRIPOD_PINCH = 3;
+  GRASP_CLASS_POINT = 4;
+  GRASP_CLASS_KEY_LATERAL = 5;
+  GRASP_CLASS_OPEN = 6;
+}
+
+// Decoded grasp intent for one analysis window.
+// Topic: intent
+message Intent {
+  string patient_id = 1;
+  uint64 window_id = 2;
+  int64 t_ns = 3;
+  GraspClass grasp_class = 4;
+  float confidence = 5;         // [0, 1]
+  string model_version = 6;
+
+  // Per-class raw scores/probabilities, indexed by GraspClass enum value.
+  repeated float class_scores = 7;
+
+  // Latency breakdown for this window (ms), for observability.
+  float feature_latency_ms = 8;
+  float inference_latency_ms = 9;
+}

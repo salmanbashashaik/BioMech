@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  proto:
+    name: Validate protobuf schemas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bufbuild/buf-setup-action@v1
+      - name: buf lint
+        run: buf lint
+        working-directory: proto
+      - name: buf breaking (vs main)
+        if: github.event_name == 'pull_request'
+        run: buf breaking --against 'https://github.com/${{ github.repository }}.git#branch=main,subdir=proto'
+        working-directory: proto
+
+  python:
+    name: Python services — lint & test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ruff
+        run: pip install ruff
+      - name: ruff check
+        run: ruff check services training
+      - name: ruff format --check
+        run: ruff format --check services training
+
+  web-ui:
+    name: web-ui — lint & build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web-ui/package-lock.json
+      - name: Install
+        run: npm ci || npm install
+      - name: Lint
+        run: npm run lint
+      - name: Build
+        run: npm run build
+
+  docker-build:
+    name: Build service images
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service:
+          - signal-twin
+          - feature-service
+          - decoder-service
+          - hand-plant
+          - api-gateway
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ${{ matrix.service }} image
+        run: |
+          if [ -f services/${{ matrix.service }}/Dockerfile ]; then
+            docker build -t myolink/${{ matrix.service }}:ci services/${{ matrix.service }}
+          else
+            echo "No Dockerfile yet for ${{ matrix.service }} — skipping (scaffolded later in sprint)."
+          fi

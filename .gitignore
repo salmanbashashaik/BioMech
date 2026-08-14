@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / frontend
+node_modules/
+dist/
+.vite/
+
+# Protobuf generated code
+**/generated/
+*_pb2.py
+*_pb2.pyi
+*.pb.go
+
+# Docker / K8s
+*.local.yaml
+
+# Data & artifacts (local dev only — real data lives in MinIO/Timescale)
+data/
+*.parquet
+*.csv
+!training/fixtures/**
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log

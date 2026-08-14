@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package myolink.v1;
+
+// Raw multi-channel sEMG sample batch, produced by signal-twin.
+// Topic: raw.emg
+message RawEmgBatch {
+  string patient_id = 1;
+  uint64 seq = 2;          // monotonically increasing per patient
+  int64 t_ns = 3;          // unix epoch nanoseconds, first sample in batch
+  uint32 sample_rate_hz = 4;
+  uint32 num_channels = 5;
+
+  // Row-major: batch_size x num_channels, flattened.
+  repeated float samples = 6;
+  uint32 batch_size = 7;   // samples per channel in this message
+}

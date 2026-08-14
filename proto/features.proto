@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package myolink.v1;
+
+// Hudgins time-domain feature vector for one analysis window.
+// Topic: features
+message FeatureVector {
+  string patient_id = 1;
+  uint64 window_id = 2;
+  int64 t_ns = 3;           // window end timestamp
+  uint32 window_ms = 4;     // e.g. 200
+  uint32 hop_ms = 5;        // e.g. 50
+
+  // Feature order per channel: [MAV, WL, ZC, SSC, RMS], concatenated
+  // channel-major: channel0.feat0..feat4, channel1.feat0..feat4, ...
+  repeated float feats = 6;
+  uint32 num_channels = 7;
+  uint32 feats_per_channel = 8;
+}

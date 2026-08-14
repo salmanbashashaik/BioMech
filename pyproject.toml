@@ -1,0 +1,22 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["services", "training"]
+extend-exclude = ["services/_generated"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["myolink"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+extend-exclude = "services/_generated"
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+exclude = ["services/_generated"]
