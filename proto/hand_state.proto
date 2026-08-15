@@ -6,15 +6,72 @@ import "intent.proto";
 
 // Simulated actuator/proprioceptive state of the prosthetic hand.
 // Topic: joint.state
+//
+// 24-DoF kinematic chain, structured rather than a flat positional array
+// (CLAUDE.md sec 8: schema is the source of truth, changed here before any
+// producer/consumer). DIP flexion is transmitted explicitly even though
+// hand-plant derives it from PIP via a fixed coupling ratio -- consumers
+// shouldn't need to know that relationship to render or tabulate it.
+
+// Four-DoF finger: MCP flexion + abduction, PIP flexion, DIP flexion
+// (DIP synergistically coupled to PIP by the producer, not independently
+// commanded -- see hand_plant.postures.flatten).
+message FingerState {
+  float mcp_flexion_deg = 1;
+  float mcp_abduction_deg = 2;
+  float pip_flexion_deg = 3;
+  float dip_flexion_deg = 4;
+}
+
+// Four-DoF thumb subsystem: CMC rotation (circumduction, enables true
+// opposition), CMC flexion, MCP flexion, IP flexion.
+message ThumbState {
+  float cmc_rotation_deg = 1;
+  float cmc_flexion_deg = 2;
+  float mcp_flexion_deg = 3;
+  float ip_flexion_deg = 4;
+}
+
+// Four-DoF wrist: flexion/extension, a second gimbal-tilt axis on the
+// flexion complex (a real second rotational DoF, not a redundant repeat of
+// flexion -- it rotates about an axis offset 45 degrees from the primary
+// flexion axis, like a two-ring gimbal/universal joint, giving articulation
+// beyond a human wrist's 3 anatomical DoF), pronation/supination, and
+// radial/ulnar deviation.
+message WristState {
+  float flexion_deg = 1;
+  float gimbal_deg = 2;
+  float pronation_deg = 3;
+  float deviation_deg = 4;
+}
+
+// Simulated actuator telemetry for one motor group (wrist, or one digit --
+// tendon-coupled multi-joint actuation per digit mirrors how real
+// multi-articulating hands like the Hero Arm drive many joints from fewer
+// motors). Illustrative formula model, not fitted to real hardware -- see
+// hand_plant/telemetry.py.
+message ActuatorTelemetry {
+  string name = 1;             // "wrist" | "thumb" | "index" | "middle" | "ring" | "pinky"
+  float current_ma = 2;
+  float temperature_c = 3;
+  float torque_nm = 4;
+}
+
 message JointState {
   string patient_id = 1;
   int64 t_ns = 2;
   GraspClass commanded_grasp = 3;
 
-  // Joint angle order: [thumb_mcp, thumb_ip, index_mcp, index_pip,
-  // middle_mcp, middle_pip, ring_mcp, ring_pip, pinky_mcp, pinky_pip]
-  repeated float joint_angles_deg = 4;
-  float grip_force_n = 5;
+  WristState wrist = 8;
+  ThumbState thumb = 9;
+  FingerState index = 10;
+  FingerState middle = 11;
+  FingerState ring = 12;
+  FingerState pinky = 13;
+
+  float grip_force_n = 5;               // total commanded grip force
+  repeated float finger_forces_n = 14;  // [thumb, index, middle, ring, pinky]
+  repeated ActuatorTelemetry actuators = 15;  // 6 entries: wrist + 5 digits
 
   // Cumulative measured pipeline latency (ms) from the moment the analysis
   // window became ready (feature-service's publish time) through actuation:

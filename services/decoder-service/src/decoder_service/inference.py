@@ -1,4 +1,4 @@
-"""Maps a trained sklearn pipeline's predictions onto the full 7-slot
+"""Maps a trained sklearn pipeline's predictions onto the full 10-slot
 GraspClass score vector (index 0 = UNSPECIFIED, always 0) that
 proto/intent.proto's Intent.class_scores documents."""
 
@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
-NUM_GRASP_CLASSES = 7  # len(GraspClass) including UNSPECIFIED
+NUM_GRASP_CLASSES = 10  # len(GraspClass) including UNSPECIFIED
 
 
 def predict_with_scores(pipeline, feats_flat: np.ndarray) -> tuple[int, np.ndarray]:

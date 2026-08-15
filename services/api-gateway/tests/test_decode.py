@@ -26,8 +26,25 @@ def test_decode_joint_state():
         patient_id="p1",
         t_ns=456,
         commanded_grasp=intent_pb2.GRASP_CLASS_OPEN,
-        joint_angles_deg=[1.0] * 10,
+        wrist=hand_state_pb2.WristState(
+            flexion_deg=1.0, gimbal_deg=1.5, pronation_deg=2.0, deviation_deg=3.0
+        ),
+        thumb=hand_state_pb2.ThumbState(
+            cmc_rotation_deg=4.0, cmc_flexion_deg=5.0, mcp_flexion_deg=6.0, ip_flexion_deg=7.0
+        ),
+        index=hand_state_pb2.FingerState(
+            mcp_flexion_deg=8.0, mcp_abduction_deg=1.0, pip_flexion_deg=9.0, dip_flexion_deg=6.0
+        ),
+        middle=hand_state_pb2.FingerState(mcp_flexion_deg=10.0),
+        ring=hand_state_pb2.FingerState(mcp_flexion_deg=11.0),
+        pinky=hand_state_pb2.FingerState(mcp_flexion_deg=12.0),
         grip_force_n=5.0,
+        finger_forces_n=[1.0, 2.0, 3.0, 4.0, 5.0],
+        actuators=[
+            hand_state_pb2.ActuatorTelemetry(
+                name="index", current_ma=120.0, temperature_c=32.0, torque_nm=0.2
+            ),
+        ],
         end_to_end_latency_ms=12.3,
         window_id=7,
     )
@@ -35,5 +52,15 @@ def test_decode_joint_state():
 
     assert out["type"] == "joint_state"
     assert out["data"]["commandedGrasp"] == "GRASP_CLASS_OPEN"
-    assert len(out["data"]["jointAnglesDeg"]) == 10
     assert out["data"]["gripForceN"] == 5.0
+    assert out["data"]["wrist"] == {
+        "flexionDeg": 1.0,
+        "gimbalDeg": 1.5,
+        "pronationDeg": 2.0,
+        "deviationDeg": 3.0,
+    }
+    assert out["data"]["thumb"]["cmcRotationDeg"] == 4.0
+    assert out["data"]["index"]["dipFlexionDeg"] == 6.0
+    assert out["data"]["fingerForcesN"] == [1.0, 2.0, 3.0, 4.0, 5.0]
+    assert out["data"]["actuators"][0]["name"] == "index"
+    assert out["data"]["actuators"][0]["currentMa"] == 120.0

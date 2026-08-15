@@ -8,6 +8,9 @@ const GRASP_COLORS: Partial<Record<GraspClassName, string>> = {
   GRASP_CLASS_POINT: "#4ca6c9",
   GRASP_CLASS_KEY_LATERAL: "#8f6bd6",
   GRASP_CLASS_OPEN: "#5ec98f",
+  GRASP_CLASS_PRECISION_PINCH: "#d68fc9",
+  GRASP_CLASS_HOOK: "#c96b6b",
+  GRASP_CLASS_SPHERICAL: "#6bc9b8",
 };
 
 export function IntentPanel() {

@@ -28,6 +28,9 @@ class GraspClass(IntEnum):
     POINT = 4
     KEY_LATERAL = 5
     OPEN = 6
+    PRECISION_PINCH = 7
+    HOOK = 8
+    SPHERICAL = 9
 
 
 # channel order: [flex_deep, flex_superf, flex_ulnar, flex_radial,
@@ -39,6 +42,15 @@ CHANNEL_WEIGHTS: dict[GraspClass, tuple[float, ...]] = {
     GraspClass.POINT: (0.20, 0.30, 0.15, 0.20, 0.70, 0.85, 0.40, 0.30),
     GraspClass.KEY_LATERAL: (0.80, 0.50, 0.70, 0.40, 0.40, 0.30, 0.35, 0.25),
     GraspClass.OPEN: (0.15, 0.10, 0.10, 0.10, 0.75, 0.80, 0.70, 0.60),
+    # Finer motor control than tripod: lower overall amplitude, more
+    # radial/deep-flexor selective (index+thumb precision, not a broad grip).
+    GraspClass.PRECISION_PINCH: (0.55, 0.55, 0.35, 0.65, 0.30, 0.25, 0.20, 0.15),
+    # Finger-flexor dominant like power grip, but thumb uninvolved -- less
+    # radial engagement, more ulnar (ring/pinky-heavy hook shape).
+    GraspClass.HOOK: (0.85, 0.90, 0.85, 0.40, 0.25, 0.20, 0.15, 0.15),
+    # Broad, moderate multi-channel activation -- fingers spread and curl
+    # in multiple directions rather than one dominant flexor/extensor axis.
+    GraspClass.SPHERICAL: (0.55, 0.60, 0.55, 0.55, 0.40, 0.35, 0.35, 0.30),
 }
 
 MOVEMENT_CLASSES = tuple(

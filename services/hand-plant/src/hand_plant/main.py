@@ -7,7 +7,6 @@ import signal
 import sys
 import time
 
-import numpy as np
 from signal_twin.grasp_templates import GraspClass  # path set up by hand_plant/__init__.py
 
 from hand_plant.actuator import HandActuator
@@ -15,13 +14,20 @@ from hand_plant.config import Config
 from hand_plant.health import mark_ready, start_health_server
 from hand_plant.kafka_io import IntentConsumer, JointStateProducer
 from hand_plant.metrics import END_TO_END_LATENCY_MS, JOINT_STATES_PUBLISHED
-from hand_plant.postures import GRASP_POSTURES_DEG, GRASP_TARGET_FORCE_N
+from hand_plant.postures import (
+    GRASP_POSTURES,
+    GRASP_TARGET_FORCE_N,
+    flatten,
+    to_joint_state_kwargs,
+)
+from hand_plant.telemetry import ActuatorTelemetryModel
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("hand_plant")
 
 _STOP = False
-_DEFAULT_POSTURE = np.array(GRASP_POSTURES_DEG[GraspClass.REST])
+_DEFAULT_POSTURE = GRASP_POSTURES[GraspClass.REST]
+_DEFAULT_TARGET_VECTOR = flatten(_DEFAULT_POSTURE)
 _DEFAULT_FORCE = GRASP_TARGET_FORCE_N[GraspClass.REST]
 
 
@@ -45,6 +51,7 @@ def run(cfg: Config) -> None:
     mark_ready()
 
     plants: dict[str, HandActuator] = {}
+    telemetry_models: dict[str, ActuatorTelemetryModel] = {}
     last_update_s: dict[str, float] = {}
 
     processed = 0
@@ -67,6 +74,7 @@ def run(cfg: Config) -> None:
                     force_tau_s=cfg.force_tau_s,
                     max_force_per_s=cfg.max_force_per_s,
                 )
+                telemetry_models[patient_id] = ActuatorTelemetryModel()
                 last_update_s[patient_id] = now_wall
                 log.info("new patient: %s", patient_id)
 
@@ -77,11 +85,16 @@ def run(cfg: Config) -> None:
                 grasp = GraspClass(intent.grasp_class)
             except ValueError:
                 grasp = GraspClass.REST
-            target_angles = np.array(GRASP_POSTURES_DEG.get(grasp, _DEFAULT_POSTURE))
+            posture = GRASP_POSTURES.get(grasp, _DEFAULT_POSTURE)
+            target_vector = flatten(posture) if grasp in GRASP_POSTURES else _DEFAULT_TARGET_VECTOR
             target_force = GRASP_TARGET_FORCE_N.get(grasp, _DEFAULT_FORCE)
 
             plant = plants[patient_id]
-            plant.step(target_angles, target_force, dt_s)
+            plant.step(target_vector, target_force, dt_s)
+
+            actuators, finger_forces_n = telemetry_models[patient_id].step(
+                plant.angles_deg, dt_s, plant.grip_force_n, posture.finger_force_weights
+            )
 
             hop3_latency_ms = max(0.0, (now_ns - intent.t_ns) / 1e6)
             end_to_end_latency_ms = (
@@ -94,8 +107,10 @@ def run(cfg: Config) -> None:
                 window_id=intent.window_id,
                 t_ns=now_ns,
                 commanded_grasp=intent.grasp_class,
-                joint_angles_deg=plant.angles_deg,
+                joint_state_kwargs=to_joint_state_kwargs(plant.angles_deg),
                 grip_force_n=plant.grip_force_n,
+                finger_forces_n=finger_forces_n,
+                actuators=actuators,
                 end_to_end_latency_ms=end_to_end_latency_ms,
             )
             JOINT_STATES_PUBLISHED.inc()

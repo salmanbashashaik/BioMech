@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 
-import numpy as np
 from confluent_kafka import Consumer, Producer
 from myolink_pb import hand_state_pb2, intent_pb2
 
@@ -53,18 +52,33 @@ class JointStateProducer:
         window_id: int,
         t_ns: int,
         commanded_grasp: int,
-        joint_angles_deg: np.ndarray,
+        joint_state_kwargs: dict,
         grip_force_n: float,
+        finger_forces_n: list[float],
+        actuators: list,
         end_to_end_latency_ms: float,
     ) -> None:
+        """`joint_state_kwargs` is postures.to_joint_state_kwargs()'s output
+        (wrist/thumb/index/middle/ring/pinky dicts); `actuators` is a list
+        of hand_plant.telemetry.ActuatorReading."""
         msg = hand_state_pb2.JointState(
             patient_id=patient_id,
             t_ns=t_ns,
             commanded_grasp=commanded_grasp,
-            joint_angles_deg=joint_angles_deg.astype(np.float32).tolist(),
             grip_force_n=grip_force_n,
+            finger_forces_n=finger_forces_n,
+            actuators=[
+                hand_state_pb2.ActuatorTelemetry(
+                    name=a.name,
+                    current_ma=a.current_ma,
+                    temperature_c=a.temperature_c,
+                    torque_nm=a.torque_nm,
+                )
+                for a in actuators
+            ],
             end_to_end_latency_ms=end_to_end_latency_ms,
             window_id=window_id,
+            **joint_state_kwargs,
         )
         self._producer.produce(
             self._topic,

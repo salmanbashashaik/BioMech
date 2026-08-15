@@ -226,3 +226,41 @@ body {
   color: var(--muted);
   font-style: italic;
 }
+
+.axes-toggle {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  background: rgba(19, 27, 40, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 0.4rem 0.7rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.axes-toggle:hover {
+  border-color: #4ca6c9;
+}
+
+.angle-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.angle-row:last-child {
+  border-bottom: none;
+}
+
+.angle-row-label {
+  color: var(--text);
+  font-weight: 600;
+  width: 3.4rem;
+  flex-shrink: 0;
+}

@@ -10,6 +10,9 @@ enum GraspClass {
   GRASP_CLASS_POINT = 4;
   GRASP_CLASS_KEY_LATERAL = 5;
   GRASP_CLASS_OPEN = 6;
+  GRASP_CLASS_PRECISION_PINCH = 7;
+  GRASP_CLASS_HOOK = 8;
+  GRASP_CLASS_SPHERICAL = 9;
 }
 
 // Decoded grasp intent for one analysis window.
