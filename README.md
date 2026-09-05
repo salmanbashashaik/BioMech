@@ -1,56 +1,107 @@
 # MyoLink
 
-Simulated myoelectric prosthetic hand — a digital twin closing an EMG →
-intent-decoding → actuation loop under a 200 ms latency budget. See
-[CLAUDE.md](./CLAUDE.md) for the full architecture, data engineering
-workflow, and 10-day sprint plan.
+**Real-time ML system for myoelectric prosthetic control**
 
-## Quickstart
+MyoLink is a simulated digital twin for a myoelectric prosthetic hand. It closes an end-to-end **EMG → feature extraction → intent decoding → actuation** loop under a 200 ms latency budget, with streaming inference, fault injection, model retraining, and hot-swapping.
+
+## System Architecture
+
+```text
+EMG Signal Twin
+      ↓
+   Redpanda
+      ↓
+Feature Service
+      ↓
+Decoder Service ─────→ MinIO Model Registry
+      ↓                    ↑
+ Hand Plant          Retraining Pipeline
+      ↓
+API Gateway / WebSocket
+      ↓
+   3D Web UI
+```
+
+## Engineering Highlights
+
+- **Streaming inference:** Redpanda-backed event pipeline for live EMG samples and decoded control signals.
+- **Feature service:** Online signal-processing and feature extraction separated from model inference.
+- **Model lifecycle:** Training pipeline publishes decoder artifacts to MinIO; running decoder replicas detect and hot-swap newly trained models without a full service restart.
+- **Scalable serving:** Kubernetes deployment with KEDA-based autoscaling for decoder replicas.
+- **Fault injection:** Live controls simulate electrode shift, packet dropout, and fatigue to test robustness under distribution shift.
+- **Observability:** Dedicated observability configuration for system-level monitoring.
+- **Reproducibility:** Docker Compose for local development, Kubernetes manifests for deployment, CI, pre-commit checks, and a one-command Makefile workflow.
+
+## Stack
+
+| Layer | Technology |
+| --- | --- |
+| Streaming | Redpanda |
+| Time-series storage | TimescaleDB |
+| Model/artifact storage | MinIO |
+| ML | Python, scikit-learn baseline decoder |
+| Services | Python microservices, WebSocket API |
+| Containers | Docker, Docker Compose |
+| Orchestration | Kubernetes, KEDA |
+| Frontend | Web-based 3D UI |
+| Tooling | Make, GitHub Actions, pre-commit |
+
+## Quick Start
 
 ```bash
-cp .env.example .env                       # local dev secrets, not committed
-make up                                    # Redpanda + TimescaleDB + MinIO, topics + buckets created
-docker compose run --rm training           # train the LDA baseline, publish it to MinIO
+cp .env.example .env
+make up
+
+docker compose run --rm training
+
 docker compose up -d --build \
   signal-twin feature-service decoder-service hand-plant api-gateway
 ```
 
-Then, for the live 3D UI:
+Start the web UI:
 
 ```bash
-cd web-ui && npm install && npm run dev    # -> http://localhost:5173 (proxies /ws, /api to :8080)
+cd web-ui
+npm install
+npm run dev
 ```
 
-Redpanda Console: http://localhost:8090
-MinIO Console: http://localhost:9001 (login: values from `.env`)
-api-gateway: http://localhost:8080/healthz
+Useful local endpoints:
 
-Or run the whole thing on Kubernetes instead — see [deploy/README.md](./deploy/README.md):
+- Web UI: `http://localhost:5173`
+- API gateway health: `http://localhost:8080/healthz`
+- Redpanda Console: `http://localhost:8090`
+- MinIO Console: `http://localhost:9001`
+
+## Kubernetes
+
+A from-scratch local Kubernetes deployment is included:
 
 ```bash
-make k8s-deploy && make k8s-ps
+make k8s-deploy
+make k8s-ps
 ```
 
-## Repository layout
+Deployment documentation, including autoscaling and fault-injection demos, is available in [`deploy/README.md`](./deploy/README.md).
 
-See CLAUDE.md §5.4. Each `services/*` directory has its own README
-describing its role and current implementation status.
+## Repository Structure
 
-## Status
+```text
+BioMech/
+├── services/          # streaming, feature, decoder, plant, gateway services
+├── training/          # model training and publication workflow
+├── web-ui/            # interactive prosthetic-hand interface
+├── deploy/            # Kubernetes deployment resources
+├── observability/     # monitoring configuration
+├── proto/             # shared service contracts
+├── scripts/           # setup and utility scripts
+├── docker-compose.yml
+├── Makefile
+└── pyproject.toml
+```
 
-Day 10 — all 7 success criteria in CLAUDE.md §7 checked off. On top of
-Day 9's fault-injection control plane (electrode shift, packet dropout,
-fatigue — toggled from the UI's Robustness panel, applied live with no
-restart) and `/retrain` hot-swap (every decoder-service replica picks up
-a newly trained model within seconds via a MinIO-poll watcher, verified
-under KEDA-scaled replicas): `make k8s-deploy` is now a genuinely
-from-scratch one-command bring-up (it was quietly depending on a manually
-installed KEDA operator until this was caught by tearing the cluster down
-and rebuilding it), CI is green end-to-end (verified with the exact
-per-service `requirements.txt` + Python 3.11 CI uses, not just the shared
-dev environment — which caught one pre-existing float32-precision test
-bug along the way), and the demo has been recorded live against the real
-kind cluster. See CLAUDE.md §6 for the day-by-day plan and checkpoints,
-§7 for the success-criteria checklist, and
-[deploy/README.md](./deploy/README.md) for how to reproduce the
-autoscaling and fault-injection demos.
+## Reliability & Model Updates
+
+The system is designed to test more than nominal inference. Runtime fault controls can introduce electrode shift, packet loss, and fatigue without restarting the stack. The retraining workflow can publish a new decoder artifact to MinIO, after which scaled decoder replicas detect and load the updated model.
+
+This makes MyoLink an ML-systems project rather than a standalone prediction model: the focus is the full path from streaming sensor data to serving, model updates, resilience, and observable actuation.
