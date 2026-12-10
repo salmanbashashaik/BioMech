@@ -1,3 +1,4 @@
+import { IS_DEMO } from "../demo/connectDemo";
 import { useMyoLinkState } from "../ws/useMyoLinkState";
 
 const STATUS_COLOR: Record<string, string> = {
@@ -18,7 +19,7 @@ export function ConnectionStatus() {
   return (
     <div className="connection-status">
       <span className="status-dot" style={{ background: STATUS_COLOR[status] }} />
-      <span>{STATUS_TEXT[status]}</span>
+      <span>{IS_DEMO && status === "open" ? "Live (in-browser simulation)" : STATUS_TEXT[status]}</span>
       <span className="mono muted">· {messageCount} msgs</span>
     </div>
   );

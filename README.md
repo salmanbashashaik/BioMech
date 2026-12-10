@@ -2,6 +2,8 @@
 
 **Real-time ML system for myoelectric prosthetic control**
 
+**[▶ Live demo](https://salmanbashashaik.github.io/BioMech/)**: the full EMG → Hudgins features → LDA → actuator pipeline running in your browser (decoder weights exported from the same training code; ~93% live decoding accuracy). The Kubernetes/Redpanda version below is the full system.
+
 MyoLink is a simulated digital twin for a myoelectric prosthetic hand. It closes an end-to-end **EMG → feature extraction → intent decoding → actuation** loop under a 200 ms latency budget, with streaming inference, fault injection, model retraining, and hot-swapping.
 
 ## System Architecture

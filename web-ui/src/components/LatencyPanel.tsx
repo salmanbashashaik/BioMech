@@ -1,5 +1,6 @@
 import { Area, AreaChart, ReferenceLine, ResponsiveContainer, YAxis } from "recharts";
 
+import { IS_DEMO } from "../demo/connectDemo";
 import { useMyoLinkState } from "../ws/useMyoLinkState";
 
 const BUDGET_MS = 200;
@@ -12,7 +13,7 @@ export function LatencyPanel() {
     <div className="panel">
       <h2>Pipeline Latency</h2>
       <div className="metric-row">
-        <span>End-to-end (measured)</span>
+        <span>{IS_DEMO ? "Decode compute (in-browser)" : "End-to-end (measured)"}</span>
         <span className="mono">{latest !== undefined ? `${latest.toFixed(1)} ms` : "—"}</span>
       </div>
       <div className="metric-row">

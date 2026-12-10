@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { IS_DEMO, demoModelAccuracy, setDemoFaults } from "../demo/connectDemo";
 import { useMyoLinkState } from "../ws/useMyoLinkState";
 
 // Demo-visible magnitudes -- fixed here rather than exposed as sliders so
@@ -44,6 +45,11 @@ export function RobustnessPanel() {
     setFaults(next);
     setApplyError(null);
 
+    if (IS_DEMO) {
+      setDemoFaults(next);
+      return;
+    }
+
     try {
       const resp = await fetch("/api/control/fault-injection", {
         method: "POST",
@@ -68,6 +74,10 @@ export function RobustnessPanel() {
   }
 
   async function retrainNow() {
+    if (IS_DEMO) {
+      setRetrain({ kind: "error", message: "retraining runs in the full stack (MinIO + decoder-service)" });
+      return;
+    }
     setRetrain({ kind: "running" });
     try {
       const resp = await fetch("/api/control/retrain", { method: "POST" });
@@ -104,6 +114,12 @@ export function RobustnessPanel() {
 
       <div className="panel-divider" />
 
+      {IS_DEMO && demoModelAccuracy() !== null && (
+        <div className="metric-row">
+          <span>Held-out accuracy</span>
+          <span className="mono">{((demoModelAccuracy() ?? 0) * 100).toFixed(1)}%</span>
+        </div>
+      )}
       <div className="metric-row">
         <span>Active model</span>
         <span className="mono">{intent?.modelVersion ?? "—"}</span>
