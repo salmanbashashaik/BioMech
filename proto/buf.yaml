@@ -4,6 +4,10 @@ modules:
 lint:
   use:
     - STANDARD
+  # Schemas live flat in proto/ (scripts/gen_proto.sh and every service import
+  # them from here), so the myolink/v1/ directory layout rule doesn't apply.
+  except:
+    - PACKAGE_DIRECTORY_MATCH
 breaking:
   use:
     - FILE
